@@ -19,6 +19,7 @@ import { Route as AuthenticatedMinijuegosRouteImport } from './routes/_authentic
 import { Route as AuthenticatedLogrosRouteImport } from './routes/_authenticated/logros'
 import { Route as AuthenticatedLimpiezaRouteImport } from './routes/_authenticated/limpieza'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedComunidadRouteImport } from './routes/_authenticated/comunidad'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
@@ -69,10 +70,16 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedComunidadRoute = AuthenticatedComunidadRouteImport.update({
+  id: '/comunidad',
+  path: '/comunidad',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/comunidad': typeof AuthenticatedComunidadRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/limpieza': typeof AuthenticatedLimpiezaRoute
   '/logros': typeof AuthenticatedLogrosRoute
@@ -84,6 +91,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/comunidad': typeof AuthenticatedComunidadRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/limpieza': typeof AuthenticatedLimpiezaRoute
   '/logros': typeof AuthenticatedLogrosRoute
@@ -97,6 +105,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_authenticated/comunidad': typeof AuthenticatedComunidadRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/limpieza': typeof AuthenticatedLimpiezaRoute
   '/_authenticated/logros': typeof AuthenticatedLogrosRoute
@@ -110,6 +119,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/comunidad'
     | '/dashboard'
     | '/limpieza'
     | '/logros'
@@ -121,6 +131,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/comunidad'
     | '/dashboard'
     | '/limpieza'
     | '/logros'
@@ -133,6 +144,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/_authenticated/comunidad'
     | '/_authenticated/dashboard'
     | '/_authenticated/limpieza'
     | '/_authenticated/logros'
@@ -220,10 +232,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/comunidad': {
+      id: '/_authenticated/comunidad'
+      path: '/comunidad'
+      fullPath: '/comunidad'
+      preLoaderRoute: typeof AuthenticatedComunidadRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedComunidadRoute: typeof AuthenticatedComunidadRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedLimpiezaRoute: typeof AuthenticatedLimpiezaRoute
   AuthenticatedLogrosRoute: typeof AuthenticatedLogrosRoute
@@ -234,6 +254,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedComunidadRoute: AuthenticatedComunidadRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedLimpiezaRoute: AuthenticatedLimpiezaRoute,
   AuthenticatedLogrosRoute: AuthenticatedLogrosRoute,
