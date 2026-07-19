@@ -14,7 +14,155 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      achievements: {
+        Row: {
+          category: string
+          code: string
+          created_at: string
+          description: string
+          icon: string
+          id: string
+          name: string
+          points: number
+          rarity: string
+        }
+        Insert: {
+          category: string
+          code: string
+          created_at?: string
+          description: string
+          icon?: string
+          id?: string
+          name: string
+          points?: number
+          rarity?: string
+        }
+        Update: {
+          category?: string
+          code?: string
+          created_at?: string
+          description?: string
+          icon?: string
+          id?: string
+          name?: string
+          points?: number
+          rarity?: string
+        }
+        Relationships: []
+      }
+      game_sessions: {
+        Row: {
+          created_at: string
+          duration_seconds: number
+          game_code: string
+          id: string
+          metadata: Json | null
+          score: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          duration_seconds?: number
+          game_code: string
+          id?: string
+          metadata?: Json | null
+          score?: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          duration_seconds?: number
+          game_code?: string
+          id?: string
+          metadata?: Json | null
+          score?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          carrera: string | null
+          created_at: string
+          email: string
+          experience: number
+          facultad: string | null
+          full_name: string
+          id: string
+          level: number
+          paralelo: string | null
+          points: number
+          profile_frame: string
+          streak: number
+          updated_at: string
+          username: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          carrera?: string | null
+          created_at?: string
+          email: string
+          experience?: number
+          facultad?: string | null
+          full_name: string
+          id: string
+          level?: number
+          paralelo?: string | null
+          points?: number
+          profile_frame?: string
+          streak?: number
+          updated_at?: string
+          username: string
+        }
+        Update: {
+          avatar_url?: string | null
+          carrera?: string | null
+          created_at?: string
+          email?: string
+          experience?: number
+          facultad?: string | null
+          full_name?: string
+          id?: string
+          level?: number
+          paralelo?: string | null
+          points?: number
+          profile_frame?: string
+          streak?: number
+          updated_at?: string
+          username?: string
+        }
+        Relationships: []
+      }
+      user_achievements: {
+        Row: {
+          achievement_id: string
+          id: string
+          unlocked_at: string
+          user_id: string
+        }
+        Insert: {
+          achievement_id: string
+          id?: string
+          unlocked_at?: string
+          user_id: string
+        }
+        Update: {
+          achievement_id?: string
+          id?: string
+          unlocked_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_achievements_achievement_id_fkey"
+            columns: ["achievement_id"]
+            isOneToOne: false
+            referencedRelation: "achievements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
