@@ -80,13 +80,15 @@ function LimpiezaPage() {
     setState("over");
     if (score > 0) {
       await addPoints(score);
-      try {
-        await supabase.from("game_sessions").insert({
-          user_id: profile?.id, game_code: "limpieza_zonas",
-          score, duration_seconds: GAME_DURATION,
-          metadata: { collected },
-        });
-      } catch {}
+      if (profile?.id) {
+        try {
+          await supabase.from("game_sessions").insert({
+            user_id: profile.id, game_code: "limpieza_zonas",
+            score, duration_seconds: GAME_DURATION,
+            metadata: { collected },
+          });
+        } catch {}
+      }
     }
     if (collected >= 1) await unlock("primera_limpieza");
     if (score >= 500 && time > 15) await unlock("limpieza_relampago");
