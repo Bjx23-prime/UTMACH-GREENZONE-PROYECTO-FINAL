@@ -19,6 +19,7 @@ import { Route as AuthenticatedMisionesRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedMinijuegosRouteImport } from './routes/_authenticated/minijuegos'
 import { Route as AuthenticatedLogrosRouteImport } from './routes/_authenticated/logros'
 import { Route as AuthenticatedLimpiezaRouteImport } from './routes/_authenticated/limpieza'
+import { Route as AuthenticatedEstadisticasRouteImport } from './routes/_authenticated/estadisticas'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedComunidadRouteImport } from './routes/_authenticated/comunidad'
 
@@ -72,6 +73,12 @@ const AuthenticatedLimpiezaRoute = AuthenticatedLimpiezaRouteImport.update({
   path: '/limpieza',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedEstadisticasRoute =
+  AuthenticatedEstadisticasRouteImport.update({
+    id: '/estadisticas',
+    path: '/estadisticas',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -88,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/comunidad': typeof AuthenticatedComunidadRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/estadisticas': typeof AuthenticatedEstadisticasRoute
   '/limpieza': typeof AuthenticatedLimpiezaRoute
   '/logros': typeof AuthenticatedLogrosRoute
   '/minijuegos': typeof AuthenticatedMinijuegosRoute
@@ -101,6 +109,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/comunidad': typeof AuthenticatedComunidadRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/estadisticas': typeof AuthenticatedEstadisticasRoute
   '/limpieza': typeof AuthenticatedLimpiezaRoute
   '/logros': typeof AuthenticatedLogrosRoute
   '/minijuegos': typeof AuthenticatedMinijuegosRoute
@@ -116,6 +125,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/comunidad': typeof AuthenticatedComunidadRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/estadisticas': typeof AuthenticatedEstadisticasRoute
   '/_authenticated/limpieza': typeof AuthenticatedLimpiezaRoute
   '/_authenticated/logros': typeof AuthenticatedLogrosRoute
   '/_authenticated/minijuegos': typeof AuthenticatedMinijuegosRoute
@@ -131,6 +141,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/comunidad'
     | '/dashboard'
+    | '/estadisticas'
     | '/limpieza'
     | '/logros'
     | '/minijuegos'
@@ -144,6 +155,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/comunidad'
     | '/dashboard'
+    | '/estadisticas'
     | '/limpieza'
     | '/logros'
     | '/minijuegos'
@@ -158,6 +170,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/comunidad'
     | '/_authenticated/dashboard'
+    | '/_authenticated/estadisticas'
     | '/_authenticated/limpieza'
     | '/_authenticated/logros'
     | '/_authenticated/minijuegos'
@@ -245,6 +258,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLimpiezaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/estadisticas': {
+      id: '/_authenticated/estadisticas'
+      path: '/estadisticas'
+      fullPath: '/estadisticas'
+      preLoaderRoute: typeof AuthenticatedEstadisticasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -265,6 +285,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedComunidadRoute: typeof AuthenticatedComunidadRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedEstadisticasRoute: typeof AuthenticatedEstadisticasRoute
   AuthenticatedLimpiezaRoute: typeof AuthenticatedLimpiezaRoute
   AuthenticatedLogrosRoute: typeof AuthenticatedLogrosRoute
   AuthenticatedMinijuegosRoute: typeof AuthenticatedMinijuegosRoute
@@ -277,6 +298,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedComunidadRoute: AuthenticatedComunidadRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedEstadisticasRoute: AuthenticatedEstadisticasRoute,
   AuthenticatedLimpiezaRoute: AuthenticatedLimpiezaRoute,
   AuthenticatedLogrosRoute: AuthenticatedLogrosRoute,
   AuthenticatedMinijuegosRoute: AuthenticatedMinijuegosRoute,
