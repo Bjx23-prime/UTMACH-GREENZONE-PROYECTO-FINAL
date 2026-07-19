@@ -38,8 +38,8 @@ function LimpiezaPage() {
   const arenaRef = useRef<HTMLDivElement>(null);
 
   const spawnTrash = useCallback(() => {
-    const type = TRASH_TYPES[Math.floor(Math.random() * TRASH_TYPES.length)];
-    const emoji = type.emojis[Math.floor(Math.random() * type.emojis.length)];
+    const type = TRASH_TYPES[Math.floor(Math.random() * TRASH_TYPES.length)]!;
+    const emoji = type.emojis[Math.floor(Math.random() * type.emojis.length)]!;
     const t: Trash = {
       id: nextId.current++,
       x: 8 + Math.random() * 84,
