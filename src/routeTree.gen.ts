@@ -15,6 +15,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRankingRouteImport } from './routes/_authenticated/ranking'
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
 import { Route as AuthenticatedMisionesRouteImport } from './routes/_authenticated/misiones'
+import { Route as AuthenticatedMinijuegosRouteImport } from './routes/_authenticated/minijuegos'
 import { Route as AuthenticatedLogrosRouteImport } from './routes/_authenticated/logros'
 import { Route as AuthenticatedLimpiezaRouteImport } from './routes/_authenticated/limpieza'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -48,6 +49,11 @@ const AuthenticatedMisionesRoute = AuthenticatedMisionesRouteImport.update({
   path: '/misiones',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMinijuegosRoute = AuthenticatedMinijuegosRouteImport.update({
+  id: '/minijuegos',
+  path: '/minijuegos',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedLogrosRoute = AuthenticatedLogrosRouteImport.update({
   id: '/logros',
   path: '/logros',
@@ -70,6 +76,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/limpieza': typeof AuthenticatedLimpiezaRoute
   '/logros': typeof AuthenticatedLogrosRoute
+  '/minijuegos': typeof AuthenticatedMinijuegosRoute
   '/misiones': typeof AuthenticatedMisionesRoute
   '/perfil': typeof AuthenticatedPerfilRoute
   '/ranking': typeof AuthenticatedRankingRoute
@@ -80,6 +87,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/limpieza': typeof AuthenticatedLimpiezaRoute
   '/logros': typeof AuthenticatedLogrosRoute
+  '/minijuegos': typeof AuthenticatedMinijuegosRoute
   '/misiones': typeof AuthenticatedMisionesRoute
   '/perfil': typeof AuthenticatedPerfilRoute
   '/ranking': typeof AuthenticatedRankingRoute
@@ -92,6 +100,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/limpieza': typeof AuthenticatedLimpiezaRoute
   '/_authenticated/logros': typeof AuthenticatedLogrosRoute
+  '/_authenticated/minijuegos': typeof AuthenticatedMinijuegosRoute
   '/_authenticated/misiones': typeof AuthenticatedMisionesRoute
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
   '/_authenticated/ranking': typeof AuthenticatedRankingRoute
@@ -104,6 +113,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/limpieza'
     | '/logros'
+    | '/minijuegos'
     | '/misiones'
     | '/perfil'
     | '/ranking'
@@ -114,6 +124,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/limpieza'
     | '/logros'
+    | '/minijuegos'
     | '/misiones'
     | '/perfil'
     | '/ranking'
@@ -125,6 +136,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/limpieza'
     | '/_authenticated/logros'
+    | '/_authenticated/minijuegos'
     | '/_authenticated/misiones'
     | '/_authenticated/perfil'
     | '/_authenticated/ranking'
@@ -180,6 +192,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMisionesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/minijuegos': {
+      id: '/_authenticated/minijuegos'
+      path: '/minijuegos'
+      fullPath: '/minijuegos'
+      preLoaderRoute: typeof AuthenticatedMinijuegosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/logros': {
       id: '/_authenticated/logros'
       path: '/logros'
@@ -208,6 +227,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedLimpiezaRoute: typeof AuthenticatedLimpiezaRoute
   AuthenticatedLogrosRoute: typeof AuthenticatedLogrosRoute
+  AuthenticatedMinijuegosRoute: typeof AuthenticatedMinijuegosRoute
   AuthenticatedMisionesRoute: typeof AuthenticatedMisionesRoute
   AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
   AuthenticatedRankingRoute: typeof AuthenticatedRankingRoute
@@ -217,6 +237,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedLimpiezaRoute: AuthenticatedLimpiezaRoute,
   AuthenticatedLogrosRoute: AuthenticatedLogrosRoute,
+  AuthenticatedMinijuegosRoute: AuthenticatedMinijuegosRoute,
   AuthenticatedMisionesRoute: AuthenticatedMisionesRoute,
   AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
   AuthenticatedRankingRoute: AuthenticatedRankingRoute,
