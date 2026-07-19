@@ -13,6 +13,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
+import { Route as AuthenticatedMisionesRouteImport } from './routes/_authenticated/misiones'
 import { Route as AuthenticatedLimpiezaRouteImport } from './routes/_authenticated/limpieza'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 
@@ -35,6 +36,11 @@ const AuthenticatedPerfilRoute = AuthenticatedPerfilRouteImport.update({
   path: '/perfil',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMisionesRoute = AuthenticatedMisionesRouteImport.update({
+  id: '/misiones',
+  path: '/misiones',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedLimpiezaRoute = AuthenticatedLimpiezaRouteImport.update({
   id: '/limpieza',
   path: '/limpieza',
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/limpieza': typeof AuthenticatedLimpiezaRoute
+  '/misiones': typeof AuthenticatedMisionesRoute
   '/perfil': typeof AuthenticatedPerfilRoute
 }
 export interface FileRoutesByTo {
@@ -58,6 +65,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/limpieza': typeof AuthenticatedLimpiezaRoute
+  '/misiones': typeof AuthenticatedMisionesRoute
   '/perfil': typeof AuthenticatedPerfilRoute
 }
 export interface FileRoutesById {
@@ -67,13 +75,20 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/limpieza': typeof AuthenticatedLimpiezaRoute
+  '/_authenticated/misiones': typeof AuthenticatedMisionesRoute
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/dashboard' | '/limpieza' | '/perfil'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/dashboard'
+    | '/limpieza'
+    | '/misiones'
+    | '/perfil'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/dashboard' | '/limpieza' | '/perfil'
+  to: '/' | '/auth' | '/dashboard' | '/limpieza' | '/misiones' | '/perfil'
   id:
     | '__root__'
     | '/'
@@ -81,6 +96,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/dashboard'
     | '/_authenticated/limpieza'
+    | '/_authenticated/misiones'
     | '/_authenticated/perfil'
   fileRoutesById: FileRoutesById
 }
@@ -120,6 +136,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPerfilRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/misiones': {
+      id: '/_authenticated/misiones'
+      path: '/misiones'
+      fullPath: '/misiones'
+      preLoaderRoute: typeof AuthenticatedMisionesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/limpieza': {
       id: '/_authenticated/limpieza'
       path: '/limpieza'
@@ -140,12 +163,14 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedLimpiezaRoute: typeof AuthenticatedLimpiezaRoute
+  AuthenticatedMisionesRoute: typeof AuthenticatedMisionesRoute
   AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedLimpiezaRoute: AuthenticatedLimpiezaRoute,
+  AuthenticatedMisionesRoute: AuthenticatedMisionesRoute,
   AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
 }
 
