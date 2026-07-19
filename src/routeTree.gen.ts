@@ -15,6 +15,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRankingRouteImport } from './routes/_authenticated/ranking'
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
 import { Route as AuthenticatedMisionesRouteImport } from './routes/_authenticated/misiones'
+import { Route as AuthenticatedLogrosRouteImport } from './routes/_authenticated/logros'
 import { Route as AuthenticatedLimpiezaRouteImport } from './routes/_authenticated/limpieza'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 
@@ -47,6 +48,11 @@ const AuthenticatedMisionesRoute = AuthenticatedMisionesRouteImport.update({
   path: '/misiones',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedLogrosRoute = AuthenticatedLogrosRouteImport.update({
+  id: '/logros',
+  path: '/logros',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedLimpiezaRoute = AuthenticatedLimpiezaRouteImport.update({
   id: '/limpieza',
   path: '/limpieza',
@@ -63,6 +69,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/limpieza': typeof AuthenticatedLimpiezaRoute
+  '/logros': typeof AuthenticatedLogrosRoute
   '/misiones': typeof AuthenticatedMisionesRoute
   '/perfil': typeof AuthenticatedPerfilRoute
   '/ranking': typeof AuthenticatedRankingRoute
@@ -72,6 +79,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/limpieza': typeof AuthenticatedLimpiezaRoute
+  '/logros': typeof AuthenticatedLogrosRoute
   '/misiones': typeof AuthenticatedMisionesRoute
   '/perfil': typeof AuthenticatedPerfilRoute
   '/ranking': typeof AuthenticatedRankingRoute
@@ -83,6 +91,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/limpieza': typeof AuthenticatedLimpiezaRoute
+  '/_authenticated/logros': typeof AuthenticatedLogrosRoute
   '/_authenticated/misiones': typeof AuthenticatedMisionesRoute
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
   '/_authenticated/ranking': typeof AuthenticatedRankingRoute
@@ -94,6 +103,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/limpieza'
+    | '/logros'
     | '/misiones'
     | '/perfil'
     | '/ranking'
@@ -103,6 +113,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/limpieza'
+    | '/logros'
     | '/misiones'
     | '/perfil'
     | '/ranking'
@@ -113,6 +124,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/dashboard'
     | '/_authenticated/limpieza'
+    | '/_authenticated/logros'
     | '/_authenticated/misiones'
     | '/_authenticated/perfil'
     | '/_authenticated/ranking'
@@ -168,6 +180,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMisionesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/logros': {
+      id: '/_authenticated/logros'
+      path: '/logros'
+      fullPath: '/logros'
+      preLoaderRoute: typeof AuthenticatedLogrosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/limpieza': {
       id: '/_authenticated/limpieza'
       path: '/limpieza'
@@ -188,6 +207,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedLimpiezaRoute: typeof AuthenticatedLimpiezaRoute
+  AuthenticatedLogrosRoute: typeof AuthenticatedLogrosRoute
   AuthenticatedMisionesRoute: typeof AuthenticatedMisionesRoute
   AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
   AuthenticatedRankingRoute: typeof AuthenticatedRankingRoute
@@ -196,6 +216,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedLimpiezaRoute: AuthenticatedLimpiezaRoute,
+  AuthenticatedLogrosRoute: AuthenticatedLogrosRoute,
   AuthenticatedMisionesRoute: AuthenticatedMisionesRoute,
   AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
   AuthenticatedRankingRoute: AuthenticatedRankingRoute,
