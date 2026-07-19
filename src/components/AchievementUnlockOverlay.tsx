@@ -1,5 +1,4 @@
-import { create } from "zustand";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { Trophy } from "lucide-react";
@@ -12,55 +11,35 @@ type AchievementInfo = {
   points: number;
 };
 
-interface UnlockStore {
-  queue: AchievementInfo[];
-  current: AchievementInfo | null;
-  push: (a: AchievementInfo) => void;
-  next: () => void;
-}
+// --- Simple module-level event bus ---
+const listeners = new Set<(a: AchievementInfo) => void>();
+function emit(a: AchievementInfo) { listeners.forEach((l) => l(a)); }
+function subscribe(l: (a: AchievementInfo) => void) { listeners.add(l); return () => { listeners.delete(l); }; }
 
-export const useUnlockStore = create<UnlockStore>((set, get) => ({
-  queue: [],
-  current: null,
-  push: (a) => {
-    const { current, queue } = get();
-    if (!current) set({ current: a });
-    else set({ queue: [...queue, a] });
-  },
-  next: () => {
-    const { queue } = get();
-    if (queue.length) set({ current: queue[0], queue: queue.slice(1) });
-    else set({ current: null });
-  },
-}));
-
-/** Unlock achievement by code. Idempotent — silent no-op if already unlocked. */
-export async function unlockAchievement(code: string, push: (a: AchievementInfo) => void) {
+export async function unlockAchievement(code: string) {
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) return;
   const { data: ach } = await supabase.from("achievements").select("*").eq("code", code).maybeSingle();
   if (!ach) return;
   const { data: existing } = await supabase
-    .from("user_achievements")
-    .select("id").eq("user_id", userData.user.id).eq("achievement_id", ach.id).maybeSingle();
+    .from("user_achievements").select("id")
+    .eq("user_id", userData.user.id).eq("achievement_id", ach.id).maybeSingle();
   if (existing) return;
   const { error } = await supabase.from("user_achievements").insert({ user_id: userData.user.id, achievement_id: ach.id });
   if (error) return;
-  // Award points
   const { data: profile } = await supabase.from("profiles").select("points, experience").eq("id", userData.user.id).maybeSingle();
   if (profile) {
     await supabase.from("profiles")
       .update({ points: profile.points + ach.points, experience: profile.experience + ach.points })
       .eq("id", userData.user.id);
   }
-  push({ code: ach.code, name: ach.name, description: ach.description, rarity: ach.rarity, points: ach.points });
+  emit({ code: ach.code, name: ach.name, description: ach.description, rarity: ach.rarity, points: ach.points });
 }
 
 export function useUnlock() {
-  const push = useUnlockStore((s) => s.push);
   const qc = useQueryClient();
   return async (code: string) => {
-    await unlockAchievement(code, push);
+    await unlockAchievement(code);
     qc.invalidateQueries({ queryKey: ["profile"] });
     qc.invalidateQueries({ queryKey: ["user-achievements"] });
   };
@@ -75,24 +54,24 @@ const rarityGrad: Record<string, string> = {
 };
 
 export function AchievementUnlockOverlay() {
-  const current = useUnlockStore((s) => s.current);
-  const next = useUnlockStore((s) => s.next);
+  const [queue, setQueue] = useState<AchievementInfo[]>([]);
+  const current = queue[0];
+
+  useEffect(() => subscribe((a) => setQueue((q) => [...q, a])), []);
 
   useEffect(() => {
     if (!current) return;
-    const t = setTimeout(next, 4500);
+    const t = setTimeout(() => setQueue((q) => q.slice(1)), 4500);
     return () => clearTimeout(t);
-  }, [current, next]);
+  }, [current]);
 
   if (!current) return null;
   const grad = rarityGrad[current.rarity] ?? rarityGrad.comun;
-
-  // Generate confetti pieces
   const confetti = Array.from({ length: 60 }, (_, i) => i);
 
   return (
     <div className="fixed inset-0 z-[100] pointer-events-none flex items-center justify-center">
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-in fade-in" />
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
       {confetti.map((i) => {
         const colors = ["#22C55E", "#FACC15", "#38BDF8", "#10B981", "#F59E0B"];
         const color = colors[i % colors.length];
@@ -101,7 +80,7 @@ export function AchievementUnlockOverlay() {
         const duration = 2 + Math.random() * 1.5;
         return (
           <span
-            key={i}
+            key={`${current.code}-${i}`}
             className="absolute top-0 h-2.5 w-2.5 rounded-sm"
             style={{
               left: `${left}%`, backgroundColor: color,
