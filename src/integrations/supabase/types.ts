@@ -165,51 +165,26 @@ export type Database = {
       }
     }
     Views: {
-      profiles_public: {
-        Row: {
-          avatar_url: string | null
-          carrera: string | null
-          created_at: string | null
-          experience: number | null
-          full_name: string | null
-          id: string | null
-          level: number | null
-          points: number | null
-          profile_frame: string | null
-          streak: number | null
-          username: string | null
-        }
-        Insert: {
-          avatar_url?: string | null
-          carrera?: string | null
-          created_at?: string | null
-          experience?: number | null
-          full_name?: string | null
-          id?: string | null
-          level?: number | null
-          points?: number | null
-          profile_frame?: string | null
-          streak?: number | null
-          username?: string | null
-        }
-        Update: {
-          avatar_url?: string | null
-          carrera?: string | null
-          created_at?: string | null
-          experience?: number | null
-          full_name?: string | null
-          id?: string | null
-          level?: number | null
-          points?: number | null
-          profile_frame?: string | null
-          streak?: number | null
-          username?: string | null
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_public_profiles: {
+        Args: { _limit?: number }
+        Returns: {
+          avatar_url: string
+          carrera: string
+          created_at: string
+          experience: number
+          full_name: string
+          id: string
+          level: number
+          points: number
+          profile_frame: string
+          streak: number
+          username: string
+        }[]
+      }
+      username_exists: { Args: { _username: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
