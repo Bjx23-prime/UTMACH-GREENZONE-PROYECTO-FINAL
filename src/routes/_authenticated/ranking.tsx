@@ -12,12 +12,8 @@ function RankingPage() {
   const { data: top } = useQuery({
     queryKey: ["ranking"],
     queryFn: async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("id, username, full_name, points, level, carrera, profile_frame")
-        .order("points", { ascending: false })
-        .limit(50);
-      return data ?? [];
+      const { data } = await (supabase as any).rpc("get_public_profiles", { _limit: 50 });
+      return (data ?? []) as any[];
     },
   });
 

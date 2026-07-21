@@ -61,8 +61,7 @@ function AuthPage() {
         const parsed = signupSchema.safeParse(form);
         if (!parsed.success) { toast.error(parsed.error.issues[0]!.message); return; }
         // Check username uniqueness up-front for clearer error
-        const { data: exists } = await supabase.from("profiles")
-          .select("id").ilike("username", parsed.data.username).maybeSingle();
+        const { data: exists } = await (supabase as any).rpc("username_exists", { _username: parsed.data.username });
         if (exists) { toast.error("Este usuario ya está en uso"); return; }
 
         const email = usernameToEmail(parsed.data.username);

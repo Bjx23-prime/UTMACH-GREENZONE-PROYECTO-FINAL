@@ -168,7 +168,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_public_profiles: {
+        Args: { _limit?: number }
+        Returns: {
+          avatar_url: string
+          carrera: string
+          created_at: string
+          experience: number
+          full_name: string
+          id: string
+          level: number
+          points: number
+          profile_frame: string
+          streak: number
+          username: string
+        }[]
+      }
+      username_exists: { Args: { _username: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
