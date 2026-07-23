@@ -4,7 +4,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { useUnlock } from "@/components/AchievementUnlockOverlay";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Play, RotateCcw, Timer, Sparkles } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/limpieza")({
   head: () => ({ meta: [{ title: "Limpieza de Zonas — GreenZone" }] }),
@@ -24,11 +24,15 @@ const TRASH_TYPES: { kind: TrashKind; emojis: string[]; pts: number; color: stri
 const GAME_DURATION = 45;
 const MAX_TRASH = 8;
 
+type Zone = { id: string; name: string; code: string; cleanliness_pct: number; waste_pct: number; status: string };
+
 function LimpiezaPage() {
   const { profile, addPoints } = useProfile();
   const unlock = useUnlock();
 
   const [state, setState] = useState<"idle" | "playing" | "over">("idle");
+  const [zones, setZones] = useState<Zone[]>([]);
+  const [zone, setZone] = useState<Zone | null>(null);
   const [trash, setTrash] = useState<Trash[]>([]);
   const [score, setScore] = useState(0);
   const [combo, setCombo] = useState(0);
@@ -36,6 +40,12 @@ function LimpiezaPage() {
   const [collected, setCollected] = useState(0);
   const nextId = useRef(1);
   const arenaRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    supabase.rpc("get_zone_stats").then(({ data }) => {
+      if (data) setZones(data as any);
+    });
+  }, []);
 
   const spawnTrash = useCallback(() => {
     const type = TRASH_TYPES[Math.floor(Math.random() * TRASH_TYPES.length)]!;
@@ -70,7 +80,8 @@ function LimpiezaPage() {
     if (state === "playing" && time <= 0) endGame();
   }, [time, state]);
 
-  function startGame() {
+  function startGame(z: Zone) {
+    setZone(z);
     setState("playing"); setTrash([]); setScore(0); setCombo(0);
     setTime(GAME_DURATION); setCollected(0); nextId.current = 1;
     for (let i = 0; i < 4; i++) setTimeout(spawnTrash, i * 100);
@@ -78,17 +89,23 @@ function LimpiezaPage() {
 
   async function endGame() {
     setState("over");
-    if (score > 0) {
-      await addPoints(score);
-      if (profile?.id) {
-        try {
-          await supabase.from("game_sessions").insert({
-            user_id: profile.id, game_code: "limpieza_zonas",
-            score, duration_seconds: GAME_DURATION,
-            metadata: { collected },
+    if (score > 0 && profile?.id) {
+      await addPoints(Math.floor(score));
+      try {
+        await supabase.from("game_sessions").insert({
+          user_id: profile.id, game_code: "limpieza_zonas",
+          score: Math.floor(score), duration_seconds: GAME_DURATION,
+          metadata: { collected, zone: zone?.code },
+        });
+        if (zone?.id) {
+          await supabase.from("zone_cleanups").insert({
+            user_id: profile.id, zone_id: zone.id,
+            score: Math.floor(score), duration_seconds: GAME_DURATION - time,
+            waste_removed: collected,
           });
-        } catch {}
-      }
+          supabase.rpc("get_zone_stats").then(({ data }) => { if (data) setZones(data as any); });
+        }
+      } catch {}
     }
     if (collected >= 1) await unlock("primera_limpieza");
     if (score >= 500 && time > 15) await unlock("limpieza_relampago");
@@ -166,20 +183,27 @@ function LimpiezaPage() {
 
         {state === "idle" && (
           <Overlay>
-            <div className="text-center">
-              <div className="text-6xl mb-4">🧹</div>
-              <h2 className="font-display text-3xl font-black text-white">¿Listo para limpiar?</h2>
-              <p className="mt-2 text-white/85">Tienes {GAME_DURATION}s para recoger toda la basura posible.</p>
-              <button onClick={startGame} className="mt-6 inline-flex items-center gap-2 rounded-full bg-white text-forest px-8 py-3 font-black eco-glow hover:scale-105 transition">
-                <Play className="h-4 w-4" /> Empezar
-              </button>
-              <div className="mt-6 grid grid-cols-4 gap-2 max-w-md mx-auto">
-                {TRASH_TYPES.map((t) => (
-                  <div key={t.kind} className="rounded-xl bg-white/15 backdrop-blur p-2 text-center">
-                    <div className="text-2xl">{t.emojis[0]}</div>
-                    <div className="text-xs font-bold text-white">{t.label}</div>
-                    <div className="text-[10px] text-white/75">+{t.pts}pts</div>
-                  </div>
+            <div className="text-center w-full max-w-2xl">
+              <div className="text-6xl mb-3">🧹</div>
+              <h2 className="font-display text-3xl font-black text-white">Elige una zona para limpiar</h2>
+              <p className="mt-1 text-white/85 text-sm">Tienes {GAME_DURATION}s por zona. ¡Registra intervenciones y sube en el ranking!</p>
+              <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                {zones.map((z) => (
+                  <button key={z.id} onClick={() => startGame(z)}
+                    className="rounded-2xl bg-white/15 backdrop-blur border border-white/30 p-3 text-left hover:bg-white/25 transition">
+                    <div className="flex items-center justify-between">
+                      <div className="font-black text-white">{z.name}</div>
+                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                        z.status === "critica" ? "bg-red-500 text-white" :
+                        z.status === "contaminada" ? "bg-orange-500 text-white" :
+                        z.status === "limpia" ? "bg-emerald-500 text-white" : "bg-yellow-400 text-black"
+                      }`}>{z.status}</span>
+                    </div>
+                    <div className="mt-2 h-1.5 bg-white/20 rounded-full overflow-hidden">
+                      <div className="h-full bg-emerald-400" style={{ width: `${z.cleanliness_pct}%` }} />
+                    </div>
+                    <div className="mt-1 text-[10px] text-white/80">Limpieza {Math.round(z.cleanliness_pct)}% · Residuos {Math.round(z.waste_pct)}%</div>
+                  </button>
                 ))}
               </div>
             </div>
@@ -207,8 +231,8 @@ function LimpiezaPage() {
                 <ResultCard label="Residuos" value={collected} />
               </div>
               <div className="mt-6 flex gap-3 justify-center">
-                <button onClick={startGame} className="inline-flex items-center gap-2 rounded-full bg-white text-forest px-6 py-3 font-black hover:scale-105 transition">
-                  <RotateCcw className="h-4 w-4" /> Jugar de nuevo
+                <button onClick={() => setState("idle")} className="inline-flex items-center gap-2 rounded-full bg-white text-forest px-6 py-3 font-black hover:scale-105 transition">
+                  <RotateCcw className="h-4 w-4" /> Elegir otra zona
                 </button>
               </div>
             </div>
