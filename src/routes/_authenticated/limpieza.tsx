@@ -183,20 +183,27 @@ function LimpiezaPage() {
 
         {state === "idle" && (
           <Overlay>
-            <div className="text-center">
-              <div className="text-6xl mb-4">🧹</div>
-              <h2 className="font-display text-3xl font-black text-white">¿Listo para limpiar?</h2>
-              <p className="mt-2 text-white/85">Tienes {GAME_DURATION}s para recoger toda la basura posible.</p>
-              <button onClick={startGame} className="mt-6 inline-flex items-center gap-2 rounded-full bg-white text-forest px-8 py-3 font-black eco-glow hover:scale-105 transition">
-                <Play className="h-4 w-4" /> Empezar
-              </button>
-              <div className="mt-6 grid grid-cols-4 gap-2 max-w-md mx-auto">
-                {TRASH_TYPES.map((t) => (
-                  <div key={t.kind} className="rounded-xl bg-white/15 backdrop-blur p-2 text-center">
-                    <div className="text-2xl">{t.emojis[0]}</div>
-                    <div className="text-xs font-bold text-white">{t.label}</div>
-                    <div className="text-[10px] text-white/75">+{t.pts}pts</div>
-                  </div>
+            <div className="text-center w-full max-w-2xl">
+              <div className="text-6xl mb-3">🧹</div>
+              <h2 className="font-display text-3xl font-black text-white">Elige una zona para limpiar</h2>
+              <p className="mt-1 text-white/85 text-sm">Tienes {GAME_DURATION}s por zona. ¡Registra intervenciones y sube en el ranking!</p>
+              <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                {zones.map((z) => (
+                  <button key={z.id} onClick={() => startGame(z)}
+                    className="rounded-2xl bg-white/15 backdrop-blur border border-white/30 p-3 text-left hover:bg-white/25 transition">
+                    <div className="flex items-center justify-between">
+                      <div className="font-black text-white">{z.name}</div>
+                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                        z.status === "critica" ? "bg-red-500 text-white" :
+                        z.status === "contaminada" ? "bg-orange-500 text-white" :
+                        z.status === "limpia" ? "bg-emerald-500 text-white" : "bg-yellow-400 text-black"
+                      }`}>{z.status}</span>
+                    </div>
+                    <div className="mt-2 h-1.5 bg-white/20 rounded-full overflow-hidden">
+                      <div className="h-full bg-emerald-400" style={{ width: `${z.cleanliness_pct}%` }} />
+                    </div>
+                    <div className="mt-1 text-[10px] text-white/80">Limpieza {Math.round(z.cleanliness_pct)}% · Residuos {Math.round(z.waste_pct)}%</div>
+                  </button>
                 ))}
               </div>
             </div>
