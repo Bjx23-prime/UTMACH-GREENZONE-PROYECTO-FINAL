@@ -258,6 +258,7 @@ export type Database = {
       get_achievement_stats: {
         Args: never
         Returns: {
+          category: string
           code: string
           id: string
           name: string
@@ -271,6 +272,7 @@ export type Database = {
       get_mission_stats: {
         Args: never
         Returns: {
+          avg_score: number
           avg_seconds: number
           failures: number
           game_code: string
@@ -308,8 +310,8 @@ export type Database = {
         Args: never
         Returns: {
           achievements_count: number
-          avatar_url: string
           cleanups_count: number
+          experience: number
           full_name: string
           id: string
           level: number
@@ -321,11 +323,10 @@ export type Database = {
         }[]
       }
       get_weekly_cleanup_matrix: {
-        Args: { _week_start: string }
+        Args: { _week_start?: string }
         Returns: {
           cleanups: number
           day_offset: number
-          zone_code: string
           zone_id: string
           zone_name: string
         }[]
