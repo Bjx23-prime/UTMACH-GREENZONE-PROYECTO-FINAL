@@ -163,11 +163,131 @@ export type Database = {
           },
         ]
       }
+      zone_cleanups: {
+        Row: {
+          cleaned_on: string
+          created_at: string
+          duration_seconds: number
+          id: string
+          score: number
+          user_id: string
+          waste_removed: number
+          zone_id: string
+        }
+        Insert: {
+          cleaned_on?: string
+          created_at?: string
+          duration_seconds?: number
+          id?: string
+          score?: number
+          user_id: string
+          waste_removed?: number
+          zone_id: string
+        }
+        Update: {
+          cleaned_on?: string
+          created_at?: string
+          duration_seconds?: number
+          id?: string
+          score?: number
+          user_id?: string
+          waste_removed?: number
+          zone_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "zone_cleanups_zone_id_fkey"
+            columns: ["zone_id"]
+            isOneToOne: false
+            referencedRelation: "zones"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      zones: {
+        Row: {
+          cleanliness_pct: number
+          cleanups_count: number
+          code: string
+          created_at: string
+          id: string
+          interventions_count: number
+          last_cleaned_at: string | null
+          name: string
+          priority: string
+          status: string
+          updated_at: string
+          waste_pct: number
+        }
+        Insert: {
+          cleanliness_pct?: number
+          cleanups_count?: number
+          code: string
+          created_at?: string
+          id?: string
+          interventions_count?: number
+          last_cleaned_at?: string | null
+          name: string
+          priority?: string
+          status?: string
+          updated_at?: string
+          waste_pct?: number
+        }
+        Update: {
+          cleanliness_pct?: number
+          cleanups_count?: number
+          code?: string
+          created_at?: string
+          id?: string
+          interventions_count?: number
+          last_cleaned_at?: string | null
+          name?: string
+          priority?: string
+          status?: string
+          updated_at?: string
+          waste_pct?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      drift_zones: { Args: never; Returns: undefined }
+      get_achievement_stats: {
+        Args: never
+        Returns: {
+          code: string
+          id: string
+          name: string
+          points: number
+          rarity: string
+          unlock_pct: number
+          unlocks: number
+        }[]
+      }
+      get_global_stats: { Args: never; Returns: Json }
+      get_mission_stats: {
+        Args: never
+        Returns: {
+          avg_seconds: number
+          failures: number
+          game_code: string
+          plays: number
+          success_pct: number
+          successes: number
+        }[]
+      }
+      get_my_activity: {
+        Args: { _limit?: number }
+        Returns: {
+          created_at: string
+          kind: string
+          label: string
+          score: number
+        }[]
+      }
       get_public_profiles: {
         Args: { _limit?: number }
         Returns: {
@@ -182,6 +302,47 @@ export type Database = {
           profile_frame: string
           streak: number
           username: string
+        }[]
+      }
+      get_user_stats_ranking: {
+        Args: never
+        Returns: {
+          achievements_count: number
+          avatar_url: string
+          cleanups_count: number
+          full_name: string
+          id: string
+          level: number
+          missions_count: number
+          participation_pct: number
+          points: number
+          streak: number
+          username: string
+        }[]
+      }
+      get_weekly_cleanup_matrix: {
+        Args: { _week_start: string }
+        Returns: {
+          cleanups: number
+          day_offset: number
+          zone_code: string
+          zone_id: string
+          zone_name: string
+        }[]
+      }
+      get_zone_stats: {
+        Args: never
+        Returns: {
+          cleanliness_pct: number
+          cleanups_count: number
+          code: string
+          id: string
+          interventions_count: number
+          last_cleaned_at: string
+          name: string
+          priority: string
+          status: string
+          waste_pct: number
         }[]
       }
       username_exists: { Args: { _username: string }; Returns: boolean }
