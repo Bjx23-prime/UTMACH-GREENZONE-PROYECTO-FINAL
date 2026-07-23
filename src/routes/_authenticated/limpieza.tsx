@@ -4,7 +4,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { useUnlock } from "@/components/AchievementUnlockOverlay";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Play, RotateCcw, Timer, Sparkles } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/limpieza")({
   head: () => ({ meta: [{ title: "Limpieza de Zonas — GreenZone" }] }),
