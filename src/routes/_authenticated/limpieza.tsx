@@ -24,11 +24,15 @@ const TRASH_TYPES: { kind: TrashKind; emojis: string[]; pts: number; color: stri
 const GAME_DURATION = 45;
 const MAX_TRASH = 8;
 
+type Zone = { id: string; name: string; code: string; cleanliness_pct: number; waste_pct: number; status: string };
+
 function LimpiezaPage() {
   const { profile, addPoints } = useProfile();
   const unlock = useUnlock();
 
   const [state, setState] = useState<"idle" | "playing" | "over">("idle");
+  const [zones, setZones] = useState<Zone[]>([]);
+  const [zone, setZone] = useState<Zone | null>(null);
   const [trash, setTrash] = useState<Trash[]>([]);
   const [score, setScore] = useState(0);
   const [combo, setCombo] = useState(0);
@@ -36,6 +40,12 @@ function LimpiezaPage() {
   const [collected, setCollected] = useState(0);
   const nextId = useRef(1);
   const arenaRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    supabase.rpc("get_zone_stats").then(({ data }) => {
+      if (data) setZones(data as any);
+    });
+  }, []);
 
   const spawnTrash = useCallback(() => {
     const type = TRASH_TYPES[Math.floor(Math.random() * TRASH_TYPES.length)]!;
@@ -70,7 +80,8 @@ function LimpiezaPage() {
     if (state === "playing" && time <= 0) endGame();
   }, [time, state]);
 
-  function startGame() {
+  function startGame(z: Zone) {
+    setZone(z);
     setState("playing"); setTrash([]); setScore(0); setCombo(0);
     setTime(GAME_DURATION); setCollected(0); nextId.current = 1;
     for (let i = 0; i < 4; i++) setTimeout(spawnTrash, i * 100);
@@ -78,17 +89,23 @@ function LimpiezaPage() {
 
   async function endGame() {
     setState("over");
-    if (score > 0) {
-      await addPoints(score);
-      if (profile?.id) {
-        try {
-          await supabase.from("game_sessions").insert({
-            user_id: profile.id, game_code: "limpieza_zonas",
-            score, duration_seconds: GAME_DURATION,
-            metadata: { collected },
+    if (score > 0 && profile?.id) {
+      await addPoints(Math.floor(score));
+      try {
+        await supabase.from("game_sessions").insert({
+          user_id: profile.id, game_code: "limpieza_zonas",
+          score: Math.floor(score), duration_seconds: GAME_DURATION,
+          metadata: { collected, zone: zone?.code },
+        });
+        if (zone?.id) {
+          await supabase.from("zone_cleanups").insert({
+            user_id: profile.id, zone_id: zone.id,
+            score: Math.floor(score), duration_seconds: GAME_DURATION - time,
+            waste_removed: collected,
           });
-        } catch {}
-      }
+          supabase.rpc("get_zone_stats").then(({ data }) => { if (data) setZones(data as any); });
+        }
+      } catch {}
     }
     if (collected >= 1) await unlock("primera_limpieza");
     if (score >= 500 && time > 15) await unlock("limpieza_relampago");
