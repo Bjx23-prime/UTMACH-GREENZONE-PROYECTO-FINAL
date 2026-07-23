@@ -231,8 +231,8 @@ function LimpiezaPage() {
                 <ResultCard label="Residuos" value={collected} />
               </div>
               <div className="mt-6 flex gap-3 justify-center">
-                <button onClick={startGame} className="inline-flex items-center gap-2 rounded-full bg-white text-forest px-6 py-3 font-black hover:scale-105 transition">
-                  <RotateCcw className="h-4 w-4" /> Jugar de nuevo
+                <button onClick={() => setState("idle")} className="inline-flex items-center gap-2 rounded-full bg-white text-forest px-6 py-3 font-black hover:scale-105 transition">
+                  <RotateCcw className="h-4 w-4" /> Elegir otra zona
                 </button>
               </div>
             </div>
